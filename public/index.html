@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brother's Shop | باك الملابس الداخلية للرجال</title>
+  <meta name="description" content="باك الملابس الداخلية للرجال: ديباردور + بوكسر + جوارب، قطن 95%. الدفع عند الاستلام والتوصيل لجميع الولايات. ابتداءً من 1900 دج.">
+  <meta property="og:title" content="باك الملابس الداخلية للرجال | Brother's Shop">
+  <meta property="og:description" content="10 قطع بـ 1900 دج فقط. الدفع عند الاستلام لجميع الولايات.">
+  <meta property="og:image" content="/img/hero.webp">
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar">الدفع عند الاستلام وتوصيل لجميع الولايات</div>
+
+  <main class="page">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="logo"><span>BROTHER'S</span><small>SHOP</small></div>
+      <h1>باك الملابس الداخلية للرجال</h1>
+      <p class="sub">قطن 95% ومطاطي — راحة طوال النهار</p>
+      <div class="hero-media">
+        <ul class="callouts">
+          <li>قطن 95%</li>
+          <li>مطاطي ومريح</li>
+          <li>مقاسات<br><b dir="ltr">M – XXL</b></li>
+        </ul>
+        <img src="/img/hero.webp" alt="باك ديباردور وبوكسر وجوارب BERKAY" width="555" height="551" fetchpriority="high">
+        <div class="badge">ابتداءً من<br><b>1900 دج</b></div>
+      </div>
+      <a href="#order" class="pill">10 قطع بـ <b>1900 دج</b> فقط</a>
+    </header>
+
+    <!-- COMFORT -->
+    <section class="sec">
+      <h2 class="sec-title"><span>راحة وجودة كل يوم</span></h2>
+      <div class="comfort">
+        <p>قماش قطني ناعم يسمح للبشرة بالتنفس، وحزام مطاطي يثبت دون أن يضغط</p>
+        <img src="/img/fabric.webp" alt="تفاصيل القماش" loading="lazy" width="354" height="303">
+      </div>
+    </section>
+
+    <!-- ORDER FORM -->
+    <section class="sec" id="order">
+      <h2 class="sec-title"><span>اختر العرض المناسب لك</span></h2>
+
+      <form id="orderForm" class="order" novalidate autocomplete="on">
+        <div class="offers" role="radiogroup" aria-label="العروض">
+          <label class="offer">
+            <input type="radio" name="offer" value="1" checked>
+            <span class="offer-card">
+              <span class="offer-txt">
+                <b class="offer-name">العرض الأول — 10 قطع</b>
+                <span class="offer-desc">2 ديباردور + 2 بوكسر + 6 جوارب</span>
+                <span class="offer-price">1900 دج</span>
+                <span class="offer-unit">190 دج للقطعة</span>
+              </span>
+              <img src="/img/offer1.webp" alt="" loading="lazy" width="192" height="151">
+            </span>
+          </label>
+          <label class="offer">
+            <input type="radio" name="offer" value="2">
+            <span class="offer-card red">
+              <span class="ribbon">الأكثر طلبًا</span>
+              <span class="offer-txt">
+                <b class="offer-name">العرض الثاني — 20 قطعة</b>
+                <span class="offer-desc">4 ديباردور + 4 بوكسر + 12 جوارب</span>
+                <span class="offer-price">2900 دج</span>
+                <span class="offer-unit">145 دج للقطعة</span>
+              </span>
+              <img src="/img/offer2.webp" alt="" loading="lazy" width="192" height="151">
+            </span>
+          </label>
+          <label class="offer">
+            <input type="radio" name="offer" value="3">
+            <span class="offer-card dark">
+              <span class="ribbon orange">أفضل قيمة</span>
+              <span class="offer-txt">
+                <b class="offer-name">العرض الثالث — 44 قطعة</b>
+                <span class="offer-desc">10 ديباردور + 10 بوكسر + 24 جوارب</span>
+                <span class="offer-price">5900 دج</span>
+                <span class="offer-unit">134 دج للقطعة</span>
+              </span>
+              <img src="/img/offer3.webp" alt="" loading="lazy" width="192" height="151">
+            </span>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="lbl">المقاس *</span>
+          <div class="sizes" role="radiogroup" aria-label="المقاس">
+            <label><input type="radio" name="size" value="M"><span>M</span></label>
+            <label><input type="radio" name="size" value="L"><span>L</span></label>
+            <label><input type="radio" name="size" value="XL"><span>XL</span></label>
+            <label><input type="radio" name="size" value="XXL"><span>XXL</span></label>
+          </div>
+          <small class="err" data-for="size"></small>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="name">الإسم الكامل *</label>
+          <input id="name" name="name" type="text" placeholder="الاسم واللقب" autocomplete="name" maxlength="60" required>
+          <small class="err" data-for="name"></small>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="phone">رقم الهاتف *</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" dir="ltr" placeholder="05 / 06 / 07 XX XX XX XX" autocomplete="tel" maxlength="16" required>
+          <small class="err" data-for="phone"></small>
+        </div>
+
+        <div class="field">
+          <span class="lbl">نوع التوصيل *</span>
+          <div class="delivery" role="radiogroup" aria-label="نوع التوصيل">
+            <label><input type="radio" name="delivery" value="home" checked><span>🏠 إلى المنزل <em id="homePrice"></em></span></label>
+            <label><input type="radio" name="delivery" value="desk"><span>🏢 إلى مكتب التوصيل <em id="deskPrice"></em></span></label>
+          </div>
+          <small class="err" data-for="delivery"></small>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label class="lbl" for="wilaya">الولاية *</label>
+            <select id="wilaya" name="wilaya" required><option value="">اختر الولاية</option></select>
+            <small class="err" data-for="wilaya"></small>
+          </div>
+          <div class="field">
+            <label class="lbl" for="commune">البلدية *</label>
+            <select id="commune" name="commune" required disabled><option value="">اختر الولاية أولا</option></select>
+            <small class="err" data-for="commune"></small>
+          </div>
+        </div>
+
+        <!-- honeypot: hidden from humans -->
+        <div class="hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <div class="summary">
+          <div class="qty">
+            <span class="lbl">الكمية</span>
+            <div class="qty-ctl">
+              <button type="button" id="qtyPlus" aria-label="زيادة">+</button>
+              <output id="qtyVal">1</output>
+              <button type="button" id="qtyMinus" aria-label="نقصان">−</button>
+            </div>
+          </div>
+          <dl class="totals">
+            <div><dt>سعر المنتج <span id="qtyLabel"></span></dt><dd id="subtotal">1900 دج</dd></div>
+            <div><dt>سعر التوصيل</dt><dd id="shipping">اختر الولاية</dd></div>
+            <div class="grand"><dt>المجموع</dt><dd id="total">1900 دج</dd></div>
+          </dl>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">اطلب الآن — الدفع عند الاستلام</button>
+        <p class="form-msg" id="formMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- INSPECT -->
+    <section class="inspect">
+      <div class="inspect-ico" aria-hidden="true">📦</div>
+      <div>
+        <b>من حقك تعاين السلعة قبل ما تخلّص</b>
+        <p>افتح الطرد، تأكد من الجودة والمقاس، وبعدها ادفع للموصّل</p>
+      </div>
+    </section>
+
+    <!-- SIZES -->
+    <section class="sec">
+      <h2 class="sec-title"><span>جميع المقاسات متوفرة</span></h2>
+      <div class="size-tiles"><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+      <div class="table-wrap">
+        <table class="size-table">
+          <thead><tr><th>المقاس</th><th>محيط الخصر (سم)</th><th>محيط الصدر (سم)</th><th>الوزن (كغ)</th></tr></thead>
+          <tbody>
+            <tr><td>M</td><td>80 – 88</td><td>92 – 100</td><td>60 – 70</td></tr>
+            <tr><td>L</td><td>88 – 96</td><td>100 – 108</td><td>70 – 80</td></tr>
+            <tr><td>XL</td><td>96 – 104</td><td>108 – 116</td><td>80 – 90</td></tr>
+            <tr><td>XXL</td><td>104 – 112</td><td>116 – 124</td><td>90 – 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">القياسات تقريبية — ما عرفتش مقاسك؟ راسلنا على واتساب</p>
+    </section>
+
+    <!-- PHOTOS -->
+    <section class="sec">
+      <h2 class="sec-title"><span>صور حقيقية للمنتج</span></h2>
+      <div class="gallery">
+        <img class="tall" src="/img/photo4.webp" alt="علبة بوكسر BERKAY" loading="lazy">
+        <img src="/img/photo3.webp" alt="علب بوكسر" loading="lazy">
+        <img src="/img/photo2.webp" alt="ديباردور أبيض" loading="lazy">
+        <img src="/img/photo1.webp" alt="بوكسر أسود" loading="lazy">
+        <img src="/img/photo7.webp" alt="حزام البوكسر" loading="lazy">
+        <img src="/img/photo6.webp" alt="الباك كامل" loading="lazy">
+        <img src="/img/photo5.webp" alt="جوارب" loading="lazy">
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="sec">
+      <h3 class="feat-title">مميزات المنتج</h3>
+      <ul class="features">
+        <li>قطن 95% ناعم على البشرة ويمتص العرق</li>
+        <li>قماش مطاطي يحافظ على شكله بعد الغسيل</li>
+        <li>مقاسات M - L - XL - XXL تناسب الجميع</li>
+      </ul>
+      <div class="trust">
+        <div><span>🔍</span>المعاينة قبل الدفع</div>
+        <div><span>💵</span>الدفع عند الاستلام</div>
+        <div><span>🚚</span>توصيل سريع لجميع الولايات</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#order" class="btn">اطلب الآن — الدفع عند الاستلام</a>
+    <a class="wa" href="https://wa.me/213558531609" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
+      <span dir="ltr">0558531609</span>
+    </a>
+  </footer>
+
+  <div class="sticky" id="sticky">
+    <a href="#order" class="btn">اطلب الآن — <span id="stickyTotal">1900 دج</span></a>
+  </div>
+
+  <div class="modal" id="thanks" hidden>
+    <div class="modal-box">
+      <div class="check">✓</div>
+      <h3>شكرًا! تم تسجيل طلبك</h3>
+      <p>رقم الطلب: <b id="orderId" dir="ltr"></b></p>
+      <p>سنتصل بك قريبًا لتأكيد الطلب. المجموع: <b id="orderTotal"></b></p>
+      <button type="button" class="btn" id="closeThanks">حسنًا</button>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

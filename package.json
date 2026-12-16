@@ -1,0 +1,13 @@
+{
+  "name": "brothers-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-page COD store for Brother's Shop (Algeria) - orders go to Telegram and Google Sheets",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
