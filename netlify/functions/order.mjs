@@ -16,7 +16,8 @@ export default async (req, context) => {
   let body;
   try { body = JSON.parse(raw); } catch (_) { return json(400, { ok: false, message: 'طلب غير صالح' }); }
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || '';
-  const { status, body: out } = await processOrder(body, ip);
+  const ua = req.headers.get('user-agent') || '';
+  const { status, body: out } = await processOrder(body, ip, ua);
   return json(status, out);
 };
 

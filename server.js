@@ -44,7 +44,7 @@ async function handleOrder(req, res) {
   let body;
   try { body = JSON.parse(await readBody(req)); } catch (_) { body = null; }
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const out = await processOrder(body, ip);
+  const out = await processOrder(body, ip, req.headers['user-agent'] || '');
   sendJson(res, out.status, out.body);
 }
 
@@ -62,6 +62,7 @@ function serveStatic(req, res) {
 }
 
 http.createServer((req, res) => {
+  if (req.url === '/api/config') return sendJson(res, 200, { pixelId: env().pixelId });
   if (req.url === '/api/order') {
     if (req.method !== 'POST') return sendJson(res, 405, { ok: false });
     return handleOrder(req, res).catch((e) => {

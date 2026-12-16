@@ -31,6 +31,9 @@ Prices: `OFFERS` in `lib/order.js` and `public/app.js`. Shipping rates: `public/
 | `TELEGRAM_CHAT_ID` | Chat id(s) that receive orders, comma separated |
 | `GOOGLE_SCRIPT_URL` | Apps Script web app URL (ends in `/exec`) |
 | `GOOGLE_SCRIPT_SECRET` | Same text as `SECRET` in `Code.gs` |
+| `META_PIXEL_ID` | Meta Pixel / dataset id (browser pixel + Conversions API) |
+| `META_CAPI_TOKEN` | Conversions API access token (server-side Purchase) |
+| `META_TEST_EVENT_CODE` | Optional: code from Events Manager → Test events, to see server events there |
 
 ## 1. Telegram chat id
 1. In Telegram open **@hatrickshopbot** and press **Start** (or send any message).

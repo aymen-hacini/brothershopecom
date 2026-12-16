@@ -14,6 +14,29 @@
 
   const fmt = (n) => `${n} دج`;
 
+  // ---------- Meta Pixel ----------
+  const track = (...args) => { if (typeof window.fbq === 'function') window.fbq(...args); };
+  fetch('/api/config').then((r) => r.json()).then(({ pixelId }) => {
+    if (!pixelId) return;
+    /* eslint-disable */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
+    window.fbq('track', 'ViewContent', { content_name: 'باك الملابس الداخلية', currency: 'DZD', value: 1900 });
+  }).catch(() => {});
+  const cookie = (k) => (document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')) || [])[1] || '';
+  let checkoutStarted = false;
+  form.addEventListener('focusin', () => {
+    if (checkoutStarted) return;
+    checkoutStarted = true;
+    track('track', 'InitiateCheckout', { currency: 'DZD', value: OFFERS[Number(form.offer.value) || 1] });
+  });
+
   // ---------- data ----------
   fetch('/data/wilayas.json')
     .then((r) => r.json())
@@ -156,6 +179,9 @@
       commune: communeSel.value,
       qty,
       website: form.website.value,
+      fbp: cookie('_fbp'),
+      fbc: cookie('_fbc'),
+      pageUrl: location.href,
     };
 
     sending = true;
@@ -177,7 +203,13 @@
         form.reset();
         qty = 1;
         wilayaSel.dispatchEvent(new Event('change'));
-        if (typeof window.fbq === 'function') window.fbq('track', 'Purchase', { value: data.total, currency: 'DZD' });
+        if (data.total) {
+          // Same eventID as the server-side event, so Meta counts the purchase once.
+          track('track', 'Purchase', {
+            value: data.total, currency: 'DZD', content_type: 'product',
+            content_ids: [`offer-${payload.offer}`], num_items: payload.qty,
+          }, { eventID: data.id });
+        }
       } else if (data.errors) {
         Object.entries(data.errors).forEach(([k, v]) => setErr(k, v));
         showMsg('تحقق من المعلومات المدخلة');
