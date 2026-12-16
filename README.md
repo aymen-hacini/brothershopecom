@@ -52,8 +52,8 @@ Prices: `OFFERS` in `lib/order.js` and `public/app.js`. Shipping rates: `public/
    (after edits, so the URL stays the same). Type **Web app**, Execute as **Me**, Who has access **Anyone**.
    Copy the Web app URL (`…/exec`) into `GOOGLE_SCRIPT_URL`.
 5. Reload the sheet. A menu **🚚 Brother's Shop** appears:
-   - **🔑 مفاتيح ZR Express**: Token + Key from the ZR Express (Procolis) dashboard.
-   - **🔑 مفتاح DHD**: API token from your DHD (Ecotrack) account.
+   - **🔑 مفاتيح ZR Express**: paste the key JSON from the ZR Express dashboard (`tenantId` + `secretKey`, new api.zrexpress.app API).
+   - **🔑 مفتاح DHD**: API token from your DHD account (platform.dhd-dz.com, Ecotrack).
    - **📤 إرسال الطلبات المؤكدة**: sends every order marked *تم التأكيد* with no tracking number yet to the carrier
      chosen in its row (default ZR Express), writes the tracking number back and logs it in the carrier tab.
    - **📤 إرسال الطلبات المحددة ✔**: same, only for the rows you ticked.

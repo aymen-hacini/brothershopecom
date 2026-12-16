@@ -362,17 +362,25 @@ function ask_(title, prompt) {
 }
 
 function setZrKeys() {
-  const token = ask_('ZR Express', 'الصق Token من لوحة ZR Express (Procolis):');
-  if (!token) return;
-  const key = ask_('ZR Express', 'الصق Key من لوحة ZR Express:');
-  if (!key) return;
-  props_().setProperties({ ZR_TOKEN: token, ZR_KEY: key });
+  const raw = ask_('ZR Express', 'الصق tenantId من لوحة ZR Express\n(أو الصق كامل نص المفتاح {"secretKey": ..., "tenantId": ...}):');
+  if (!raw) return;
+  let tenant = raw;
+  let secret = '';
+  try {
+    const j = JSON.parse(raw);
+    tenant = j.tenantId || '';
+    secret = j.secretKey || '';
+  } catch (_) { /* plain tenant id */ }
+  if (!secret) secret = ask_('ZR Express', 'الصق secretKey:');
+  if (!tenant || !secret) return;
+  props_().setProperties({ ZR_TENANT: tenant.trim(), ZR_SECRET: secret.trim() });
+  props_().deleteProperty('ZR_STATE');
   const ok = zrCheck_();
   SpreadsheetApp.getUi().alert(ok ? '✅ تم حفظ مفاتيح ZR Express وهي تعمل' : '⚠️ تم الحفظ لكن ZR Express رفض المفاتيح، تحقق منها');
 }
 
 function setDhdKey() {
-  const token = ask_('DHD', 'الصق API Token من لوحة DHD (dhd.ecotrack.dz):');
+  const token = ask_('DHD', 'الصق API Token من لوحة DHD (platform.dhd-dz.com):');
   if (!token) return;
   props_().setProperty('DHD_TOKEN', token);
   const ok = dhdCheck_();
@@ -456,61 +464,148 @@ function product_(r) { return `${r[C.offer - 1]} | مقاس ${r[C.size - 1]} | x
 function communeOut_(r) { return String(r[C.communeFr - 1] || r[C.commune - 1]); }
 function wilayaCode_(r) { return Number(String(r[C.wcode - 1] || String(r[C.wilaya - 1]).split(' ')[0])); }
 
-// ---- ZR Express (Procolis API) -------------------------------------------
+// ---- ZR Express (api.zrexpress.app) ----------------------------------------
+// Auth: X-Tenant (tenantId) + X-Api-Key (secretKey) from the ZR Express dashboard.
+
+const ZR_API = 'https://api.zrexpress.app/api/v1/';
 
 function zrHeaders_() {
   const p = props_().getProperties();
-  if (!p.ZR_TOKEN || !p.ZR_KEY) throw new Error('أدخل مفاتيح ZR Express أولاً من القائمة 🔑');
-  return { token: p.ZR_TOKEN, key: p.ZR_KEY };
+  if (!p.ZR_TENANT || !p.ZR_SECRET) throw new Error('أدخل مفاتيح ZR Express أولاً من القائمة 🔑');
+  return { 'X-Tenant': p.ZR_TENANT, 'X-Api-Key': p.ZR_SECRET, accept: 'application/json' };
+}
+
+function zrPost_(path, body) {
+  const res = UrlFetchApp.fetch(ZR_API + path, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: zrHeaders_(),
+    payload: JSON.stringify(body || {}),
+    muteHttpExceptions: true,
+    followRedirects: false,
+  });
+  let data = {};
+  try { data = JSON.parse(res.getContentText() || '{}'); } catch (_) { /* not JSON */ }
+  return { code: res.getResponseCode(), data, text: res.getContentText() };
 }
 
 function zrCheck_() {
-  try {
-    const res = UrlFetchApp.fetch('https://procolis.com/api_v1/token', { headers: zrHeaders_(), muteHttpExceptions: true });
-    return res.getResponseCode() === 200 && /activ/i.test(res.getContentText());
-  } catch (_) { return false; }
+  try { return zrPost_('territories/search', { pageNumber: 1, pageSize: 1 }).code === 200; } catch (_) { return false; }
+}
+
+function zrAll_(path, body) {
+  const items = [];
+  for (let page = 1; page <= 20; page++) {
+    const r = zrPost_(path, Object.assign({ pageNumber: page, pageSize: 1000 }, body || {}));
+    if (r.code !== 200) throw new Error(`ZR ${path}: HTTP ${r.code} ${(r.data && (r.data.detail || r.data.title)) || ''}`);
+    items.push(...(r.data.items || []));
+    if (!r.data.hasNext) break;
+  }
+  return items;
+}
+
+const norm_ = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9؀-ۿ]/g, '');
+
+// Territory ids, stop-desk hubs and the "ready to dispatch" state, loaded once per batch.
+function zrRefs_() {
+  const terr = zrAll_('territories/search', { includeUnavailable: false });
+  const wilayas = {};
+  const communes = {};
+  terr.forEach((t) => {
+    if (String(t.level).toLowerCase() === 'wilaya') wilayas[Number(t.code)] = t;
+  });
+  terr.forEach((t) => {
+    if (String(t.level).toLowerCase() !== 'wilaya' && t.parentId) {
+      (communes[t.parentId] = communes[t.parentId] || []).push(t);
+    }
+  });
+  let hubs = [];
+  try { hubs = zrAll_('hubs/search', {}); } catch (_) { /* only needed for stop desk */ }
+  let readyState = props_().getProperty('ZR_STATE') || '';
+  if (!readyState) {
+    try {
+      const wf = zrPost_('workflows/search', { pageNumber: 1, pageSize: 50 }).data.items || [];
+      const flow = wf.find((w) => w.isDefault) || wf[0];
+      const st = flow && (flow.states || []).find((x) =>
+        /ready.?to.?dispatch|pret.?a.?expedier|prete?.?a.?expedier/i.test(norm_(x.name) + ' ' + norm_(x.description)));
+      if (st) readyState = st.id;
+    } catch (_) { /* fall back to ZR's default state */ }
+  }
+  return { wilayas, communes, hubs, readyState };
+}
+
+function zrParcel_(r, refs) {
+  const w = refs.wilayas[wilayaCode_(r)];
+  if (!w) throw new Error(`الولاية ${wilayaCode_(r)} غير موجودة في ZR`);
+  const wanted = norm_(communeOut_(r));
+  const list = refs.communes[w.id] || [];
+  const c = list.find((x) => norm_(x.name) === wanted) ||
+    list.find((x) => norm_(x.name).indexOf(wanted) >= 0 || wanted.indexOf(norm_(x.name)) >= 0);
+  if (!c) throw new Error(`البلدية "${communeOut_(r)}" غير موجودة في ZR، اكتب اسمها بالفرنسية في عمود البلدية (FR)`);
+  const desk = isDesk_(r);
+  const parcel = {
+    customer: {
+      customerId: Utilities.getUuid(),
+      name: String(r[C.name - 1]).slice(0, 100),
+      phone: { number1: '+213' + String(r[C.phone - 1]).replace(/^0/, '') },
+    },
+    deliveryAddress: {
+      street: communeOut_(r),
+      city: w.name,
+      district: c.name,
+      country: 'algeria',
+      cityTerritoryId: w.id,
+      districtTerritoryId: c.id,
+    },
+    orderedProducts: [{
+      productName: String(r[C.offer - 1]).replace(/\|/g, '-').slice(0, 100),
+      unitPrice: Math.round(Number(r[C.subtotal - 1]) / Math.max(1, Number(r[C.qty - 1]))),
+      quantity: Math.max(1, Number(r[C.qty - 1])),
+      stockType: 'none',
+    }],
+    amount: Number(r[C.total - 1]),
+    description: product_(r).replace(/\|/g, '-').slice(0, 250),
+    deliveryType: desk ? 'pickup-point' : 'home',
+    externalId: String(r[C.id - 1]),
+  };
+  if (desk) {
+    const hubs = refs.hubs.filter((h) => h.address && h.address.cityTerritoryId === w.id &&
+      (h.isPickupPoint || /stop/i.test(String(h.type))));
+    const hub = hubs.find((h) => h.address.districtTerritoryId === c.id) || hubs[0];
+    if (!hub) throw new Error(`لا يوجد مكتب ZR (Stop desk) في ${w.name}`);
+    parcel.hubId = hub.id;
+  }
+  if (refs.readyState) parcel.stateId = refs.readyState;
+  return parcel;
 }
 
 function zrSend_(list) {
-  let headers;
-  try { headers = zrHeaders_(); } catch (e) { return list.map((p) => ({ p, carrier: ZR, error: e.message })); }
+  let refs;
+  try { refs = zrRefs_(); } catch (e) { return list.map((p) => ({ p, carrier: ZR, error: e.message })); }
   const out = [];
-  for (let i = 0; i < list.length; i += 50) {
-    const chunk = list.slice(i, i + 50);
-    const colis = chunk.map(({ r }) => ({
-      Tracking: '',
-      TypeLivraison: isDesk_(r) ? '1' : '0',
-      TypeColis: '0',
-      Confrimee: '1', // (sic) the API's own spelling
-      Client: String(r[C.name - 1]),
-      MobileA: String(r[C.phone - 1]),
-      MobileB: '',
-      Adresse: `${communeOut_(r)}, ${r[C.wilaya - 1]}`,
-      IDWilaya: String(wilayaCode_(r)),
-      Commune: communeOut_(r),
-      Total: String(r[C.total - 1]),
-      Note: String(r[C.notes - 1] || '').replace(/^⚠️.*$/, ''),
-      TProduit: product_(r),
-      id_Externe: String(r[C.id - 1]),
-      Source: SHOP_NAME,
-    }));
+  const ready = [];
+  list.forEach((p) => {
+    try { ready.push({ p, parcel: zrParcel_(p.r, refs) }); } catch (e) { out.push({ p, carrier: ZR, error: e.message }); }
+  });
+  for (let i = 0; i < ready.length; i += 50) {
+    const chunk = ready.slice(i, i + 50);
     try {
-      const res = UrlFetchApp.fetch('https://procolis.com/api_v1/add_colis', {
-        method: 'post',
-        contentType: 'application/json',
-        headers,
-        payload: JSON.stringify({ Colis: colis }),
-        muteHttpExceptions: true,
-      });
-      const body = JSON.parse(res.getContentText() || '{}');
-      const back = body.Colis || [];
-      chunk.forEach((p, j) => {
-        const b = back.find((x) => String(x.id_Externe) === String(p.r[C.id - 1])) || back[j] || {};
-        if (b.MessageRetour === 'Good' && b.Tracking) out.push({ p, carrier: ZR, tracking: b.Tracking });
-        else out.push({ p, carrier: ZR, error: b.MessageRetour || `HTTP ${res.getResponseCode()}` });
+      const res = zrPost_('parcels/bulk', { parcels: chunk.map((x) => x.parcel) });
+      const ok = res.data.successes || [];
+      const bad = res.data.failures || [];
+      chunk.forEach((x, j) => {
+        const s = ok.find((o) => o.index === j) || ok.find((o) => o.externalId === x.parcel.externalId);
+        const f = bad.find((o) => o.index === j) || bad.find((o) => o.externalId === x.parcel.externalId);
+        if (s && s.trackingNumber) out.push({ p: x.p, carrier: ZR, tracking: s.trackingNumber });
+        else {
+          const why = (f && f.errorMessage) || res.data.detail || res.data.title ||
+            (res.data.errors && JSON.stringify(res.data.errors)) || `HTTP ${res.code}`;
+          out.push({ p: x.p, carrier: ZR, error: String(why).slice(0, 200) });
+        }
       });
     } catch (e) {
-      chunk.forEach((p) => out.push({ p, carrier: ZR, error: e.message }));
+      chunk.forEach((x) => out.push({ p: x.p, carrier: ZR, error: e.message }));
     }
   }
   return out;
@@ -518,7 +613,8 @@ function zrSend_(list) {
 
 // ---- DHD (Ecotrack API) ---------------------------------------------------
 
-const DHD_API = 'https://dhd.ecotrack.dz/api/v1/';
+// dhd.ecotrack.dz redirects here; a redirect would turn the POST into a GET.
+const DHD_API = 'https://platform.dhd-dz.com/api/v1/';
 
 function dhdHeaders_() {
   const t = props_().getProperty('DHD_TOKEN');
@@ -528,7 +624,7 @@ function dhdHeaders_() {
 
 function dhdCheck_() {
   try {
-    return UrlFetchApp.fetch(DHD_API + 'get/wilayas', { headers: dhdHeaders_(), muteHttpExceptions: true })
+    return UrlFetchApp.fetch(DHD_API + 'get/wilayas', { headers: dhdHeaders_(), muteHttpExceptions: true, followRedirects: false })
       .getResponseCode() === 200;
   } catch (_) { return false; }
 }
@@ -554,6 +650,7 @@ function dhdSend_(p) {
         stop_desk: isDesk_(r) ? 1 : 0,
       }),
       muteHttpExceptions: true,
+      followRedirects: false,
     });
     const body = JSON.parse(res.getContentText() || '{}');
     if (body.success && body.tracking) return { p, carrier: DHD, tracking: body.tracking };
