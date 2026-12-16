@@ -38,13 +38,26 @@ Prices: `OFFERS` in `lib/order.js` and `public/app.js`. Shipping rates: `public/
 2. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser.
 3. Copy the number at `"chat":{"id": ...}`. Private chats are positive, groups start with `-`.
 
-## 2. Google Sheet
+## 2. Google Sheet (orders + ZR Express / DHD batch sending)
 1. Create a Google Sheet → **Extensions → Apps Script**.
-2. Replace the code with `apps-script/Code.gs`. Change `PUT_YOUR_OWN_SECRET_HERE` to a password you invent (e.g. `bros-shop-7Kq92xLm`) and use the same text for `GOOGLE_SCRIPT_SECRET` in Netlify. Save. Don't commit your real secret to this repo.
-3. **Deploy → New deployment →** type **Web app**, Execute as **Me**, Who has access **Anyone** → Deploy, authorize.
-4. Copy the **Web app URL** (`https://script.google.com/macros/s/.../exec`).
-   Orders go into a sheet tab named `Orders` (created automatically).
-   After editing the script later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
+2. Replace the code with `apps-script/Code.gs`. Change `PUT_YOUR_OWN_SECRET_HERE` to a password you invent and use
+   the same text for `GOOGLE_SCRIPT_SECRET` in Netlify. Don't commit your real secret to this repo.
+3. Pick the function **setup** at the top and press **Run** (allow the permissions). It builds the tabs:
+   - **الطلبات**: all orders, with dropdowns for confirmation status, carrier and delivery status (coloured),
+     a ✔ checkbox per row, tracking number, notes.
+   - **الملخص**: live counts (per status, per carrier) and sales totals.
+   - **ZR Express** and **DHD**: every parcel sent to that carrier, with its tracking number.
+   An old `Orders` tab is moved into الطلبات and hidden.
+4. **Deploy → New deployment** (first time) or **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**
+   (after edits, so the URL stays the same). Type **Web app**, Execute as **Me**, Who has access **Anyone**.
+   Copy the Web app URL (`…/exec`) into `GOOGLE_SCRIPT_URL`.
+5. Reload the sheet. A menu **🚚 Brother's Shop** appears:
+   - **🔑 مفاتيح ZR Express**: Token + Key from the ZR Express (Procolis) dashboard.
+   - **🔑 مفتاح DHD**: API token from your DHD (Ecotrack) account.
+   - **📤 إرسال الطلبات المؤكدة**: sends every order marked *تم التأكيد* with no tracking number yet to the carrier
+     chosen in its row (default ZR Express), writes the tracking number back and logs it in the carrier tab.
+   - **📤 إرسال الطلبات المحددة ✔**: same, only for the rows you ticked.
+   Keys are stored in the script's private properties, not in the sheet.
 
 ## 3. Deploy on Netlify
 1. Go to https://app.netlify.com/start, choose **Import from Git → GitHub**, and pick `aymen-hacini/brothershopecom`.

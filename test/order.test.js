@@ -41,3 +41,10 @@ test('wilayas without rates are not offered', () => {
   assert.ok(!codes.includes('50') && !codes.includes('54') && !codes.includes('56'));
   assert.strictEqual(codes.length, 55);
 });
+
+test('order carries French commune name and wilaya code for carriers', () => {
+  const { order } = validateOrder(base);
+  assert.strictEqual(order.wilayaCode, '16');
+  assert.strictEqual(order.communeFr, 'Bab El Oued');
+  assert.strictEqual(order.deliveryType, 'home');
+});
