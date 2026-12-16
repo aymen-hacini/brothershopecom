@@ -538,10 +538,7 @@ function zrRefs_() {
 function zrParcel_(r, refs) {
   const w = refs.wilayas[wilayaCode_(r)];
   if (!w) throw new Error(`الولاية ${wilayaCode_(r)} غير موجودة في ZR`);
-  const wanted = norm_(communeOut_(r));
-  const list = refs.communes[w.id] || [];
-  const c = list.find((x) => norm_(x.name) === wanted) ||
-    list.find((x) => norm_(x.name).indexOf(wanted) >= 0 || wanted.indexOf(norm_(x.name)) >= 0);
+  const c = matchCommune_(communeOut_(r), refs.communes[w.id] || [], 'name');
   if (!c) throw new Error(`البلدية "${communeOut_(r)}" غير موجودة في ZR، اكتب اسمها بالفرنسية في عمود البلدية (FR)`);
   const desk = isDesk_(r);
   const parcel = {
@@ -629,9 +626,64 @@ function dhdCheck_() {
   } catch (_) { return false; }
 }
 
+// DHD's own commune list, so names are sent with DHD's exact spelling.
+let DHD_COMMUNES_ = null;
+function dhdCommunes_() {
+  if (DHD_COMMUNES_) return DHD_COMMUNES_;
+  const res = UrlFetchApp.fetch(DHD_API + 'get/communes', {
+    headers: dhdHeaders_(), muteHttpExceptions: true, followRedirects: false,
+  });
+  if (res.getResponseCode() !== 200) throw new Error(`DHD communes: HTTP ${res.getResponseCode()}`);
+  const body = JSON.parse(res.getContentText() || '{}');
+  const list = Array.isArray(body) ? body : Object.values(body.data || body);
+  DHD_COMMUNES_ = {};
+  list.forEach((c) => { if (c && c.nom) (DHD_COMMUNES_[Number(c.wilaya_id)] = DHD_COMMUNES_[Number(c.wilaya_id)] || []).push(c); });
+  return DHD_COMMUNES_;
+}
+
+function lev_(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return d[a.length][b.length];
+}
+
+// Finds the commune in a list by name: exact (ignoring accents, hyphens, spaces, case),
+// then contained, then closest spelling (small typos like Aissa / Aissi).
+function matchCommune_(name, list, key) {
+  const w = norm_(name).replace(/^(el|al)/, '');
+  const n = (x) => norm_(x[key]).replace(/^(el|al)/, '');
+  let hit = list.find((x) => n(x) === w);
+  if (!hit) hit = list.find((x) => n(x).length > 3 && (n(x).indexOf(w) >= 0 || w.indexOf(n(x)) >= 0));
+  if (!hit && w.length > 3) {
+    let best = null;
+    let bestD = 99;
+    list.forEach((x) => { const dd = lev_(n(x), w); if (dd < bestD) { bestD = dd; best = x; } });
+    if (best && bestD <= Math.max(2, Math.floor(w.length / 5))) hit = best;
+  }
+  return hit || null;
+}
+
 function dhdSend_(p) {
   const r = p.r;
   try {
+    const code = wilayaCode_(r);
+    const list = (dhdCommunes_()[code] || []);
+    if (!list.length) throw new Error(`DHD لا يوصل إلى الولاية ${code}`);
+    const desk = isDesk_(r);
+    let c = matchCommune_(communeOut_(r), list, 'nom');
+    if (!c) throw new Error(`البلدية "${communeOut_(r)}" غير موجودة عند DHD، اكتب اسمها كما في DHD في عمود البلدية (FR)`);
+    if (Number(c.is_active) === 0) throw new Error(`DHD لا يوصل حالياً إلى بلدية ${c.nom}`);
+    if (desk && Number(c.has_stop_desk) !== 1) {
+      // Stop desk: use the wilaya's commune that has a DHD office.
+      const office = list.find((x) => Number(x.has_stop_desk) === 1 && Number(x.is_active) !== 0);
+      if (!office) throw new Error(`لا يوجد مكتب DHD في الولاية ${code}`);
+      c = office;
+    }
     const res = UrlFetchApp.fetch(DHD_API + 'create/order', {
       method: 'post',
       contentType: 'application/json',
@@ -640,14 +692,14 @@ function dhdSend_(p) {
         reference: String(r[C.id - 1]),
         nom_client: String(r[C.name - 1]),
         telephone: String(r[C.phone - 1]),
-        adresse: `${communeOut_(r)}, ${r[C.wilaya - 1]}`,
-        commune: communeOut_(r),
-        code_wilaya: wilayaCode_(r),
+        adresse: `${c.nom}, ${r[C.wilaya - 1]}`,
+        commune: c.nom,
+        code_wilaya: code,
         montant: Number(r[C.total - 1]),
         remarque: '',
         produit: product_(r),
         type: 1,
-        stop_desk: isDesk_(r) ? 1 : 0,
+        stop_desk: desk ? 1 : 0,
       }),
       muteHttpExceptions: true,
       followRedirects: false,
