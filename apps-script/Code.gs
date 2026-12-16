@@ -626,19 +626,25 @@ function dhdCheck_() {
   } catch (_) { return false; }
 }
 
-// DHD's own commune list, so names are sent with DHD's exact spelling.
-let DHD_COMMUNES_ = null;
-function dhdCommunes_() {
-  if (DHD_COMMUNES_) return DHD_COMMUNES_;
-  const res = UrlFetchApp.fetch(DHD_API + 'get/communes', {
+// DHD's own commune list for one wilaya, so names are sent with DHD's exact spelling.
+const DHD_COMMUNES_ = {};
+function dhdCommunes_(code) {
+  if (DHD_COMMUNES_[code]) return DHD_COMMUNES_[code];
+  const res = UrlFetchApp.fetch(DHD_API + 'get/communes?wilaya_id=' + code, {
     headers: dhdHeaders_(), muteHttpExceptions: true, followRedirects: false,
   });
   if (res.getResponseCode() !== 200) throw new Error(`DHD communes: HTTP ${res.getResponseCode()}`);
   const body = JSON.parse(res.getContentText() || '{}');
-  const list = Array.isArray(body) ? body : Object.values(body.data || body);
-  DHD_COMMUNES_ = {};
-  list.forEach((c) => { if (c && c.nom) (DHD_COMMUNES_[Number(c.wilaya_id)] = DHD_COMMUNES_[Number(c.wilaya_id)] || []).push(c); });
-  return DHD_COMMUNES_;
+  const raw = Array.isArray(body) ? body : Object.values(body.data || body);
+  const list = raw.filter((c) => c && c.nom && (c.wilaya_id == null || Number(c.wilaya_id) === Number(code)));
+  DHD_COMMUNES_[code] = list;
+  return list;
+}
+
+// Closest names, to show in the error when nothing matches.
+function closest_(name, list, key, n) {
+  const w = norm_(name);
+  return list.map((x) => [lev_(norm_(x[key]), w), x[key]]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
 }
 
 function lev_(a, b) {
@@ -672,11 +678,14 @@ function dhdSend_(p) {
   const r = p.r;
   try {
     const code = wilayaCode_(r);
-    const list = (dhdCommunes_()[code] || []);
+    const list = dhdCommunes_(code);
     if (!list.length) throw new Error(`DHD لا يوصل إلى الولاية ${code}`);
     const desk = isDesk_(r);
     let c = matchCommune_(communeOut_(r), list, 'nom');
-    if (!c) throw new Error(`البلدية "${communeOut_(r)}" غير موجودة عند DHD، اكتب اسمها كما في DHD في عمود البلدية (FR)`);
+    if (!c) {
+      throw new Error(`البلدية "${communeOut_(r)}" غير موجودة عند DHD (${list.length} بلدية في الولاية ${code}). ` +
+        `الأقرب: ${closest_(communeOut_(r), list, 'nom', 3).join(' / ')} — اكتب الاسم الصحيح في عمود البلدية (FR)`);
+    }
     if (Number(c.is_active) === 0) throw new Error(`DHD لا يوصل حالياً إلى بلدية ${c.nom}`);
     if (desk && Number(c.has_stop_desk) !== 1) {
       // Stop desk: use the wilaya's commune that has a DHD office.
