@@ -3,6 +3,10 @@
   functions = "netlify/functions"
   command = "echo 'static site + functions, no build step'"
 
+[build.environment]
+  # apps-script/ is pasted into Google, never published; don't scan it for secrets.
+  SECRETS_SCAN_OMIT_PATHS = "apps-script/**"
+
 [functions]
   node_bundler = "esbuild"
   included_files = ["public/data/wilayas.json"]

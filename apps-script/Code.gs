@@ -4,7 +4,7 @@
  * set SECRET below to the same value as GOOGLE_SCRIPT_SECRET on Render,
  * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  */
-const SECRET = 'CHANGE_ME';
+const SECRET = 'PUT_YOUR_OWN_SECRET_HERE'; // same text as GOOGLE_SCRIPT_SECRET in Netlify
 const SHEET_NAME = 'Orders';
 const HEADERS = ['التاريخ', 'رقم الطلب', 'الاسم', 'الهاتف', 'العرض', 'عدد القطع', 'المقاس', 'الكمية',
   'الولاية', 'البلدية', 'التوصيل', 'سعر المنتج', 'سعر التوصيل', 'المجموع', 'الحالة'];

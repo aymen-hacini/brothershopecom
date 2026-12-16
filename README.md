@@ -40,7 +40,7 @@ Prices: `OFFERS` in `lib/order.js` and `public/app.js`. Shipping rates: `public/
 
 ## 2. Google Sheet
 1. Create a Google Sheet → **Extensions → Apps Script**.
-2. Replace the code with `apps-script/Code.gs`, change `SECRET` to any long random text, save.
+2. Replace the code with `apps-script/Code.gs`. Change `PUT_YOUR_OWN_SECRET_HERE` to a password you invent (e.g. `bros-shop-7Kq92xLm`) and use the same text for `GOOGLE_SCRIPT_SECRET` in Netlify. Save. Don't commit your real secret to this repo.
 3. **Deploy → New deployment →** type **Web app**, Execute as **Me**, Who has access **Anyone** → Deploy, authorize.
 4. Copy the **Web app URL** (`https://script.google.com/macros/s/.../exec`).
    Orders go into a sheet tab named `Orders` (created automatically).
