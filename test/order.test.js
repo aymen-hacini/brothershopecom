@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { validateOrder, normalizePhone } = require('../server');
+const { validateOrder, normalizePhone } = require('../lib/order');
 
 const base = { name: 'محمد بن علي', phone: '0555123456', offer: '2', size: 'L', wilaya: '16', commune: 'باب الوادي', delivery: 'home', qty: 1 };
 

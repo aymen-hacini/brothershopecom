@@ -7,18 +7,21 @@ Each order is validated **on the server** (prices are recomputed there) and sent
 - **Telegram** (bot @hatrickshopbot), and
 - **Google Sheets** (through a small Apps Script web app).
 
-No dependencies: plain Node 18+ (`node server.js`).
+Hosted on **Netlify**: `public/` is the static site and `netlify/functions/order.mjs` handles `POST /api/order`.
+No dependencies. `server.js` is only for running it on your own computer.
 
 ## Files
 | Path | What |
 |---|---|
 | `public/index.html`, `styles.css`, `app.js` | The page and the form logic |
 | `public/data/wilayas.json` | Wilayas with home/desk rates and their communes |
-| `server.js` | Static server + `POST /api/order` (validation, honeypot, rate limit, Telegram, Sheets) |
+| `lib/order.js` | Order logic: validation, honeypot, prices, Telegram, Sheets |
+| `netlify/functions/order.mjs` | Netlify Function for `POST /api/order` |
+| `netlify.toml` | Netlify settings |
+| `server.js` | Local dev server (same logic) |
 | `apps-script/Code.gs` | Google Sheets receiver to paste into Apps Script |
-| `render.yaml` | Render Blueprint |
 
-Prices: `OFFERS` in `server.js` and `public/app.js`. Shipping rates: `public/data/wilayas.json`
+Prices: `OFFERS` in `lib/order.js` and `public/app.js`. Shipping rates: `public/data/wilayas.json`
 (`"desk": null` = no stop desk in that wilaya; wilayas 50, 54, 56 are not offered).
 
 ## Environment variables (never commit them)
@@ -43,18 +46,17 @@ Prices: `OFFERS` in `server.js` and `public/app.js`. Shipping rates: `public/dat
    Orders go into a sheet tab named `Orders` (created automatically).
    After editing the script later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
 
-## 3. Deploy on Render
-1. Open https://dashboard.render.com/blueprint/new?repo=https://github.com/aymen-hacini/brothershopecom
-   (or **New → Blueprint** and pick this repo).
-2. Fill the 4 environment variables when asked → **Apply**.
-3. When it's live, open the `.onrender.com` URL and place a test order.
-
-Free Render services sleep after ~15 minutes without visits; the first visit then takes ~30–50 s.
-Use a paid instance (Starter) for ads traffic.
+## 3. Deploy on Netlify
+1. Go to https://app.netlify.com/start, choose **Import from Git → GitHub**, and pick `aymen-hacini/brothershopecom`.
+2. Leave the build settings as they are (they come from `netlify.toml`).
+3. Before deploying, under **Environment variables** add the 4 variables above
+   (or later in **Site configuration → Environment variables**, then **Deploys → Trigger deploy**).
+4. Click **Deploy**. Open the `.netlify.app` URL and place a test order.
+   Every push to `main` redeploys automatically. Change the site name or add a domain in **Domain management**.
 
 ## Local run
 ```bash
 cp .env.example .env   # fill values
-node --env-file=.env server.js   # http://localhost:3000
+node --env-file=.env server.js   # http://localhost:3000  (or: npx netlify dev)
 npm test
 ```
