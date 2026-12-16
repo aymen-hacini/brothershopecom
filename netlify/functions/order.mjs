@@ -1,7 +1,7 @@
 // Netlify Function: POST /api/order
 import orderLib from '../../lib/order.js';
 
-const { processOrder } = orderLib;
+const { processOrder, checkSetup } = orderLib;
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -9,6 +9,7 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 });
 
 export default async (req, context) => {
+  if (req.method === 'GET') return json(200, await checkSetup());
   if (req.method !== 'POST') return json(405, { ok: false });
   const raw = await req.text();
   if (raw.length > 10000) return json(413, { ok: false });
