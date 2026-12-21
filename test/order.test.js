@@ -20,9 +20,10 @@ test('valid order: server computes price', () => {
 });
 
 test('desk rate and quantity', () => {
-  const { order } = validateOrder({ ...base, delivery: 'desk', qty: 2, offer: '3' });
-  assert.strictEqual(order.total, 5900 * 2 + 400);
-  assert.strictEqual(order.pieces, 88);
+  const { order } = validateOrder({ ...base, delivery: 'desk', qty: 2, offer: '1' });
+  assert.strictEqual(order.total, 1900 * 2 + 400);
+  assert.strictEqual(order.pieces, 20);
+  assert.ok(validateOrder({ ...base, offer: '3' }).errors.offer, 'offer 3 removed');
 });
 
 test('rejects bad phone, name, size, commune', () => {
