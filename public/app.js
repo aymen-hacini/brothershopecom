@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const OFFERS = { 1: 1900, 2: 2900 };
+  const OFFERS = { 1: 1900, 2: 3300 };
   const MAX_QTY = 10;
   const form = document.getElementById('orderForm');
   const $ = (id) => document.getElementById(id);
