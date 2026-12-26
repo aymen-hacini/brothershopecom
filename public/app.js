@@ -1,9 +1,12 @@
 (() => {
   'use strict';
 
-  const OFFERS = { 1: 1900, 2: 3300 };
-  const MAX_QTY = 10;
   const form = document.getElementById('orderForm');
+  // Each landing page declares its own offers on the form: data-offers='{"1":1900,...}'
+  const OFFERS = JSON.parse(form.dataset.offers || '{"1":1900,"2":3300}');
+  const DEFAULT_OFFER = Number(Object.keys(OFFERS)[0]);
+  const PRODUCT = form.dataset.product || 'باك الملابس الداخلية';
+  const MAX_QTY = 10;
   const $ = (id) => document.getElementById(id);
   const wilayaSel = $('wilaya');
   const communeSel = $('commune');
@@ -27,14 +30,14 @@
     /* eslint-enable */
     window.fbq('init', pixelId);
     window.fbq('track', 'PageView');
-    window.fbq('track', 'ViewContent', { content_name: 'باك الملابس الداخلية', currency: 'DZD', value: 1900 });
+    window.fbq('track', 'ViewContent', { content_name: PRODUCT, currency: 'DZD', value: OFFERS[DEFAULT_OFFER] });
   }).catch(() => {});
   const cookie = (k) => (document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')) || [])[1] || '';
   let checkoutStarted = false;
   form.addEventListener('focusin', () => {
     if (checkoutStarted) return;
     checkoutStarted = true;
-    track('track', 'InitiateCheckout', { currency: 'DZD', value: OFFERS[Number(form.offer.value) || 1] });
+    track('track', 'InitiateCheckout', { currency: 'DZD', value: OFFERS[Number(form.offer.value) || DEFAULT_OFFER] });
   });
 
   // ---------- data ----------
@@ -76,7 +79,7 @@
 
   // ---------- totals ----------
   function update() {
-    const offer = Number(form.offer.value) || 1;
+    const offer = Number(form.offer.value) || DEFAULT_OFFER;
     const sub = OFFERS[offer] * qty;
     const w = currentWilaya();
     const delivery = form.delivery.value;

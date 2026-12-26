@@ -49,3 +49,11 @@ test('order carries French commune name and wilaya code for carriers', () => {
   assert.strictEqual(order.communeFr, 'Bab El Oued');
   assert.strictEqual(order.deliveryType, 'home');
 });
+
+test('pack2: 10-piece comfort pack at 3400, price set by server', () => {
+  const { order, errors } = validateOrder({ ...base, offer: '10', price: 1 });
+  assert.ok(!errors, JSON.stringify(errors));
+  assert.strictEqual(order.subtotal, 3400);
+  assert.strictEqual(order.pieces, 10);
+  assert.match(order.offer, /باك الراحة/);
+});

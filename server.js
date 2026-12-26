@@ -53,6 +53,8 @@ function serveStatic(req, res) {
   let filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (!filePath.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   if (urlPath.endsWith('/')) filePath = path.join(filePath, 'index.html');
+  // Netlify-style pretty URLs: /pack2 -> public/pack2.html
+  if (!path.extname(filePath) && fs.existsSync(filePath + '.html')) filePath += '.html';
   fs.stat(filePath, (err, st) => {
     if (err || !st.isFile()) filePath = path.join(PUBLIC_DIR, 'index.html');
     const ext = path.extname(filePath).toLowerCase();

@@ -224,3 +224,28 @@ html, body { overflow-x: hidden; }
   .offer-price { font-size: 22px; }
   .row2 { grid-template-columns: 1fr; }
 }
+
+/* ---------- /pack2 theme (navy + gold on cream) ---------- */
+body.pack2 { --red: #1f2a4d; --red-dark: #141c36; --ink: #1f2a4d; --gold: #c9a46a; --bg: #efe9dd; }
+.pack2 .page { background: #f8f4ec; }
+.pack2 .topbar { background: var(--ink); }
+.pack2 .hero h1 { font-size: 38px; color: var(--ink); }
+.pack2 .p2-hero { width: 100%; margin-top: 6px; }
+.pack2 .pill { background: var(--ink); }
+.pack2 .pill b { color: #fff; }
+.pack2 .sec-title span { border-color: var(--gold); }
+.pack2 .p2-inside { display: flex; align-items: center; gap: 8px; }
+.pack2 .p2-inside figure { flex: 1; margin: 0; background: #fff; border-radius: var(--radius); padding: 10px 8px; text-align: center; box-shadow: 0 2px 10px rgba(31,42,77,.08); }
+.pack2 .p2-inside figure img { width: 100%; height: 120px; object-fit: contain; }
+.pack2 .p2-inside figcaption { font-weight: 900; font-size: 20px; color: var(--ink); margin-top: 6px; }
+.pack2 .p2-plus { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: #fff; font-size: 28px; font-weight: 900; display: grid; place-items: center; line-height: 1; }
+.pack2 .p2-wide { width: 100%; border-radius: var(--radius); }
+.pack2 .offer-card img { object-fit: contain; }
+.pack2 .offer input:checked + .offer-card { box-shadow: 0 0 0 3px rgba(31,42,77,.18); }
+.pack2 .delivery input:checked + span { background: #f1f3f9; }
+.pack2 .inspect { background: #fff; border-color: var(--gold); }
+.pack2 .p2-why { border: 2px solid var(--ink); border-radius: var(--radius); padding: 26px 16px 10px; position: relative; margin-top: 18px; background: #fff; }
+.pack2 .p2-why h3 { position: absolute; top: -20px; right: 50%; transform: translateX(50%); margin: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 22px; font-size: 19px; white-space: nowrap; }
+.pack2 .features li::before { color: var(--gold); border-color: var(--gold); }
+.pack2 .p2-cta-title { text-align: center; font-size: 24px; font-weight: 900; color: #111; margin: 10px 0 0; }
+.pack2 .sec-title span { background: #f8f4ec; }
