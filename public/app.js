@@ -3,7 +3,7 @@
 
   const form = document.getElementById('orderForm');
   // Each landing page declares its own offers on the form: data-offers='{"1":1900,...}'
-  const OFFERS = JSON.parse(form.dataset.offers || '{"1":1900,"2":3300}');
+  const OFFERS = JSON.parse(form.dataset.offers || '{"1":1900,"2":2900}');
   const DEFAULT_OFFER = Number(Object.keys(OFFERS)[0]);
   const PRODUCT = form.dataset.product || 'باك الملابس الداخلية';
   const MAX_QTY = 10;

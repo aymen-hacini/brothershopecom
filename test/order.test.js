@@ -14,9 +14,9 @@ test('phone normalization', () => {
 test('valid order: server computes price', () => {
   const { order, errors } = validateOrder(base);
   assert.ok(!errors, JSON.stringify(errors));
-  assert.strictEqual(order.subtotal, 3300);
+  assert.strictEqual(order.subtotal, 2900);
   assert.strictEqual(order.shipping, 500);
-  assert.strictEqual(order.total, 3800);
+  assert.strictEqual(order.total, 3400);
 });
 
 test('desk rate and quantity', () => {
